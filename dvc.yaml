@@ -1,0 +1,63 @@
+stages:
+  data_collection:
+    cmd: python src/stage_01_data_collection.py --config=config/params.yaml
+    deps:
+      - src/stage_01_data_collection.py
+    params:
+      - config/params.yaml:
+          - data_collection.sample_count
+    outs:
+      - data/raw
+
+  data_processing:
+    cmd: python src/stage_02_data_processing.py --config=config/params.yaml
+    deps:
+      - src/stage_02_data_processing.py
+      - data/raw
+    params:
+      - config/params.yaml:
+          - data_processing.image_size
+          - data_processing.validation_split
+          - data_processing.augmentation_rotation
+          - data_processing.augmentation_flip
+          - data_processing.normalization_scale
+    outs:
+      - data/processed
+
+  feature_selection:
+    cmd: python src/stage_03_feature_selection.py --config=config/params.yaml
+    deps:
+      - src/stage_03_feature_selection.py
+      - data/processed
+    params:
+      - config/params.yaml:
+          - feature_selection.n_components
+          - feature_selection.variance_threshold
+    outs:
+      - artifacts/features
+
+  model_training:
+    cmd: python src/stage_04_model_training.py --config=config/params.yaml
+    deps:
+      - src/stage_04_model_training.py
+      - artifacts/features
+    params:
+      - config/params.yaml:
+          - model_training.learning_rate
+          - model_training.batch_size
+          - model_training.epochs
+          - model_training.optimizer
+          - model_training.dropout_rate
+          - model_training.random_state
+    outs:
+      - artifacts/model.pkl
+
+  model_evaluation:
+    cmd: python src/stage_05_model_evaluation.py --config=config/params.yaml
+    deps:
+      - src/stage_05_model_evaluation.py
+      - artifacts/model.pkl
+      - artifacts/features
+    metrics:
+      - artifacts/metrics.json:
+          cache: false

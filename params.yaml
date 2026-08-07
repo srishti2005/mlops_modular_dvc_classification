@@ -1,0 +1,24 @@
+# config/params.yaml
+
+data_collection:
+  raw_dataset_url: "https://storage.googleapis.com/mledu-datasets/cats_and_dogs_filtered.zip" # or synthetic generator flag
+  sample_count: 500
+
+data_processing:
+  image_size: [64, 64]          # Parameter 1: Target dimensions
+  validation_split: 0.2         # Parameter 2: Train/Val split ratio
+  augmentation_rotation: 15     # Parameter 3: Max rotation angle
+  augmentation_flip: true       # Parameter 4: Horizontal flip toggle
+  normalization_scale: 255.0    # Parameter 5: Pixel scale normalization
+
+feature_selection:
+  n_components: 50              # Parameter 6: PCA dimensional feature selection count
+  variance_threshold: 0.01      # Parameter 7: Variance filtering cutoff
+
+model_training:
+  learning_rate: 0.001          # Parameter 8: Optimizer learning rate
+  batch_size: 32                # Parameter 9: Batch size
+  epochs: 25                    # Parameter 10: Training iterations
+  optimizer: "adam"             # Parameter 11: Optimization algorithm
+  dropout_rate: 0.2             # Parameter 12: Regularization rate
+  random_state: 42              # Parameter 13: Seed reproducibility

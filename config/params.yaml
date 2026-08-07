@@ -1,0 +1,24 @@
+# config/params.yaml
+
+data_collection:
+  raw_dataset_url: "https://storage.googleapis.com/mledu-datasets/cats_and_dogs_filtered.zip"
+  sample_count: 500
+
+data_processing:
+  image_size: [64, 64]
+  validation_split: 0.2
+  augmentation_rotation: 15
+  augmentation_flip: true
+  normalization_scale: 255.0
+
+feature_selection:
+  n_components: 50
+  variance_threshold: 0.01
+
+model_training:
+  learning_rate: 0.001
+  batch_size: 64
+  epochs: 28
+  optimizer: "adam"
+  dropout_rate: 0.2
+  random_state: 42

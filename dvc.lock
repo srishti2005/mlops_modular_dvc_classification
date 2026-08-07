@@ -1,0 +1,113 @@
+schema: '2.0'
+stages:
+  data_collection:
+    cmd: python src/stage_01_data_collection.py --config=config/params.yaml
+    deps:
+    - path: src/stage_01_data_collection.py
+      hash: md5
+      md5: 08e9636711dd8178276efcd29c317be2
+      size: 2182
+    params:
+      config/params.yaml:
+        data_collection.sample_count: 500
+    outs:
+    - path: data/raw
+      hash: md5
+      md5: 569049682a92c58a9846261564162900.dir
+      size: 1016556
+      nfiles: 1000
+  data_processing:
+    cmd: python src/stage_02_data_processing.py --config=config/params.yaml
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 569049682a92c58a9846261564162900.dir
+      size: 1016556
+      nfiles: 1000
+    - path: src/stage_02_data_processing.py
+      hash: md5
+      md5: 01e6f2e088ffbe770f0edbb6cce19138
+      size: 2239
+    params:
+      config/params.yaml:
+        data_processing.augmentation_flip: true
+        data_processing.augmentation_rotation: 15
+        data_processing.image_size:
+        - 64
+        - 64
+        data_processing.normalization_scale: 255.0
+        data_processing.validation_split: 0.2
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 1b10285a025b6572af6e72e7f5c531f6.dir
+      size: 98320512
+      nfiles: 4
+  feature_selection:
+    cmd: python src/stage_03_feature_selection.py --config=config/params.yaml
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 1b10285a025b6572af6e72e7f5c531f6.dir
+      size: 98320512
+      nfiles: 4
+    - path: src/stage_03_feature_selection.py
+      hash: md5
+      md5: f13d28615c85d8c289a7e55735aa7a9f
+      size: 1927
+    params:
+      config/params.yaml:
+        feature_selection.n_components: 50
+        feature_selection.variance_threshold: 0.01
+    outs:
+    - path: artifacts/features
+      hash: md5
+      md5: e03cc5efef0bb5738967496de7361130.dir
+      size: 2908530
+      nfiles: 3
+  model_training:
+    cmd: python src/stage_04_model_training.py --config=config/params.yaml
+    deps:
+    - path: artifacts/features
+      hash: md5
+      md5: e03cc5efef0bb5738967496de7361130.dir
+      size: 2908530
+      nfiles: 3
+    - path: src/stage_04_model_training.py
+      hash: md5
+      md5: 7fff3062a6abc2a4689370a5a2388f0d
+      size: 1282
+    params:
+      config/params.yaml:
+        model_training.batch_size: 64
+        model_training.dropout_rate: 0.2
+        model_training.epochs: 28
+        model_training.learning_rate: 0.001
+        model_training.optimizer: adam
+        model_training.random_state: 42
+    outs:
+    - path: artifacts/model.pkl
+      hash: md5
+      md5: 7c521875c1e4e3e69d8cb018e5b992e1
+      size: 94593
+  model_evaluation:
+    cmd: python src/stage_05_model_evaluation.py --config=config/params.yaml
+    deps:
+    - path: artifacts/features
+      hash: md5
+      md5: e03cc5efef0bb5738967496de7361130.dir
+      size: 2908530
+      nfiles: 3
+    - path: artifacts/model.pkl
+      hash: md5
+      md5: 7c521875c1e4e3e69d8cb018e5b992e1
+      size: 94593
+    - path: src/stage_05_model_evaluation.py
+      hash: md5
+      md5: 2c290d76ec49ef477298e616df4d6575
+      size: 1405
+    outs:
+    - path: artifacts/metrics.json
+      hash: md5
+      md5: aed4c6216573de4906939205915c8bca
+      size: 90
